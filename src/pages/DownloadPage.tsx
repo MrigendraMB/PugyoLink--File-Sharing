@@ -3,11 +3,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { FileTypeIcon } from '../components/FileTypeIcon.tsx';
 import { PublicHeader } from '../components/PublicHeader.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
-import type { ShareRecord } from '../types.ts';
+import { ApiError, authorizeDownload, getPublicShare, verifySharePassword } from '../services/api.ts';
+import type { PublicShareView } from '../types.ts';
 import { formatBytes, formatExpiryFull } from '../utils/format.ts';
 
 interface DownloadPageProps {
-  code: string;
+  token: string;
   isDark: boolean;
   onToggleTheme: () => void;
   isSignedIn: boolean;
@@ -18,7 +19,7 @@ interface DownloadPageProps {
 }
 
 export function DownloadPage({
-  code,
+  token,
   isDark,
   onToggleTheme,
   isSignedIn,
@@ -27,81 +28,102 @@ export function DownloadPage({
   onNavigateLanding,
   onDownloadRecorded,
 }: DownloadPageProps) {
-  const [share, setShare] = useState<ShareRecord | null>(null);
+  const [share, setShare] = useState<PublicShareView | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [unlockToken, setUnlockToken] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
 
   const fetchShare = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/shares/${encodeURIComponent(code)}`);
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'This link could not be found.');
-        setShare(null);
-      } else {
-        setShare(data.share as ShareRecord);
-      }
-    } catch {
-      setError('Unable to reach PugyoLink server.');
+      const data = await getPublicShare(token);
+      setShare(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'This link could not be found.');
+      setShare(null);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    setAccessToken(null);
+    setUnlockToken(null);
     setPassword('');
     setPasswordError(null);
+    setDownloadError(null);
     fetchShare();
-  }, [code]);
+  }, [token]);
 
   const handleVerifyPassword = async (e: FormEvent) => {
     e.preventDefault();
     setVerifying(true);
     setPasswordError(null);
     try {
-      const res = await fetch(`/api/shares/${encodeURIComponent(code)}/verify`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setPasswordError(data.error || 'Incorrect password.');
-      } else {
-        setAccessToken(data.token as string);
-      }
-    } catch {
-      setPasswordError('Verification failed. Please try again.');
+      const res = await verifySharePassword(token, password);
+      setUnlockToken(res.unlockToken);
+    } catch (err) {
+      setPasswordError(err instanceof Error ? err.message : 'Incorrect password.');
     } finally {
       setVerifying(false);
     }
   };
 
-  const handleDownloadFile = (fileId: string, filename: string) => {
-    const query = accessToken ? `?token=${encodeURIComponent(accessToken)}` : '';
-    const url = `/api/shares/${encodeURIComponent(code)}/download/${encodeURIComponent(fileId)}${query}`;
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
+  const handleDownloadFile = async (fileId: string, filename: string) => {
+    setDownloadError(null);
+    setDownloadingId(fileId);
+    const idempotencyKey = crypto.randomUUID();
 
-    window.setTimeout(() => {
-      fetchShare();
-      onDownloadRecorded();
-    }, 350);
+    const attemptAuthorize = async () =>
+      authorizeDownload({
+        token,
+        fileId,
+        idempotencyKey,
+        unlockToken,
+      });
+
+    try {
+      let auth;
+      try {
+        auth = await attemptAuthorize();
+      } catch (err) {
+        // Retry once with the exact same Idempotency-Key on transient network errors only
+        if (!(err instanceof ApiError)) {
+          auth = await attemptAuthorize();
+        } else {
+          throw err;
+        }
+      }
+
+      const anchor = document.createElement('a');
+      anchor.href = auth.downloadUrl;
+      anchor.download = filename;
+      anchor.rel = 'noopener noreferrer';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+
+      window.setTimeout(() => {
+        fetchShare();
+        onDownloadRecorded();
+      }, 350);
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'PASSWORD_REQUIRED') {
+        setUnlockToken(null);
+      }
+      setDownloadError(err instanceof Error ? err.message : 'Unable to start download.');
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   const isUnavailable = share && (share.status === 'Expired' || share.status === 'Revoked');
-  const needsPassword = Boolean(share && share.hasPassword && !accessToken && !isUnavailable);
+  const needsPassword = Boolean(share && share.hasPassword && !unlockToken && !isUnavailable);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -228,14 +250,7 @@ export function DownloadPage({
               </p>
             )}
 
-            <div className="flex items-center justify-between gap-3">
-              {share.isSeeded && share.code === '7b2n-q9w1' ? (
-                <span className="font-mono text-mono-sm text-light-muted dark:text-dark-muted">
-                  Demo password: pugyo
-                </span>
-              ) : (
-                <span />
-              )}
+            <div className="flex items-center justify-end gap-3">
               <button
                 type="submit"
                 disabled={verifying}
@@ -261,6 +276,15 @@ export function DownloadPage({
               <StatusBadge status={share.status} />
             </div>
 
+            {downloadError && (
+              <div
+                role="alert"
+                className="px-6 py-3 border-b border-light-border dark:border-dark-border text-light-error dark:text-dark-error font-body text-body-sm"
+              >
+                {downloadError}
+              </div>
+            )}
+
             <ul className="divide-y divide-light-border dark:divide-dark-border">
               {share.files.map((file) => (
                 <li key={file.id} className="px-6 py-3 flex items-center justify-between gap-3">
@@ -281,11 +305,12 @@ export function DownloadPage({
                   </div>
                   <button
                     type="button"
+                    disabled={downloadingId === file.id}
                     onClick={() => handleDownloadFile(file.id, file.name)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-sm hover:opacity-90 transition-opacity duration-state-change shrink-0 whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-sm hover:opacity-90 disabled:opacity-50 transition-opacity duration-state-change shrink-0 whitespace-nowrap cursor-pointer"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
-                    <span>Download</span>
+                    <span>{downloadingId === file.id ? 'Preparing…' : 'Download'}</span>
                   </button>
                 </li>
               ))}
@@ -293,7 +318,7 @@ export function DownloadPage({
 
             <div className="px-6 py-3 border-t border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary flex flex-wrap items-center justify-between gap-3">
               <span className="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">
-                Link code: {share.code}
+                Link: {share.tokenPrefix}••••
                 {share.downloadLimit
                   ? ` · ${Math.max(0, share.downloadLimit - share.downloads)} downloads remaining`
                   : ` · ${share.downloads} downloads`}

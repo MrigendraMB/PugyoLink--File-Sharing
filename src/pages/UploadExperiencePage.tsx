@@ -4,6 +4,7 @@ import { FileTypeIcon } from '../components/FileTypeIcon.tsx';
 import { PublicHeader } from '../components/PublicHeader.tsx';
 import { QrCodePreview } from '../components/QrCodePreview.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
+import { createShareBundle, ensureGuestSession, uploadFileDirect } from '../services/api.ts';
 import type { ExpirationOption, ShareRecord, WorkspaceSettings } from '../types.ts';
 import { formatBytes, formatExpirationLabel, formatExpiryFull, getFileExtension } from '../utils/format.ts';
 
@@ -13,7 +14,7 @@ export interface StagedUploadFile {
   sizeBytes: number;
   mimeType: string;
   extension: string;
-  file?: File;
+  file: File;
 }
 
 interface UploadExperiencePageProps {
@@ -27,16 +28,20 @@ interface UploadExperiencePageProps {
   onUpdateStagedFiles: (files: StagedUploadFile[]) => void;
   settings: WorkspaceSettings;
   onUploadComplete: (share: ShareRecord) => void;
-  onOpenShareLink: (code: string) => void;
+  onOpenShareLink: (token: string) => void;
 }
 
 type UploadStep = 'configure' | 'uploading' | 'success';
 
-const SAMPLE_BUNDLE: Array<{ name: string; sizeBytes: number; mimeType: string }> = [
-  { name: 'Q4_Product_Roadmap.pdf', sizeBytes: Math.round(14.2 * 1024 * 1024), mimeType: 'application/pdf' },
-  { name: 'Design_System_Assets.zip', sizeBytes: Math.round(142.8 * 1024 * 1024), mimeType: 'application/zip' },
-  { name: 'Onboarding_Walkthrough.mp4', sizeBytes: Math.round(57.6 * 1024 * 1024), mimeType: 'video/mp4' },
-];
+function createSampleBundleFiles(): File[] {
+  const roadmapText = `PugyoLink Q4 Product Roadmap\nGenerated: ${new Date().toISOString()}\n\nThis sample bundle exercises real presigned upload and server-side verification.`;
+  const designBytes = new Uint8Array(64 * 1024);
+  designBytes.fill(0x50);
+  return [
+    new File([roadmapText], 'Q4_Product_Roadmap.txt', { type: 'text/plain' }),
+    new File([designBytes], 'Design_System_Assets.bin', { type: 'application/octet-stream' }),
+  ];
+}
 
 export function UploadExperiencePage({
   isDark,
@@ -59,19 +64,18 @@ export function UploadExperiencePage({
     settings.defaultDownloadLimit ? String(settings.defaultDownloadLimit) : ''
   );
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadSpeedText, setUploadSpeedText] = useState('48.2 MB/s');
+  const [fileProgressMap, setFileProgressMap] = useState<Record<string, number>>({});
+  const [uploadSpeedText, setUploadSpeedText] = useState('0 KB/s');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [completedShare, setCompletedShare] = useState<ShareRecord | null>(null);
   const [copied, setCopied] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const xhrRef = useRef<XMLHttpRequest | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
-      if (xhrRef.current) xhrRef.current.abort();
-      if (timerRef.current) window.clearInterval(timerRef.current);
+      if (abortRef.current) abortRef.current.abort();
     };
   }, []);
 
@@ -92,12 +96,14 @@ export function UploadExperiencePage({
   };
 
   const loadSampleFiles = () => {
-    const mapped: StagedUploadFile[] = SAMPLE_BUNDLE.map((item) => ({
+    const sampleRealFiles = createSampleBundleFiles();
+    const mapped: StagedUploadFile[] = sampleRealFiles.map((f) => ({
       id: crypto.randomUUID(),
-      name: item.name,
-      sizeBytes: item.sizeBytes,
-      mimeType: item.mimeType,
-      extension: getFileExtension(item.name),
+      name: f.name,
+      sizeBytes: f.size,
+      mimeType: f.type || 'application/octet-stream',
+      extension: getFileExtension(f.name),
+      file: f,
     }));
     onUpdateStagedFiles(mapped);
     setUploadError(null);
@@ -108,119 +114,101 @@ export function UploadExperiencePage({
   };
 
   const cancelUpload = () => {
-    if (xhrRef.current) {
-      xhrRef.current.abort();
-      xhrRef.current = null;
-    }
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
     }
     setUploadProgress(0);
+    setFileProgressMap({});
     setStep('configure');
   };
 
-  const startUpload = () => {
+  const startUpload = async () => {
     if (stagedFiles.length === 0) return;
     setUploadError(null);
     setStep('uploading');
-    setUploadProgress(6);
+    setUploadProgress(2);
+    setFileProgressMap({});
 
-    const hasRealFiles = stagedFiles.some((f) => Boolean(f.file));
-    const formData = new FormData();
-    formData.append('expiration', expiration);
-    if (password.trim()) {
-      formData.append('password', password.trim());
-    }
-    if (downloadLimit.trim() && Number(downloadLimit) > 0) {
-      formData.append('downloadLimit', String(Math.floor(Number(downloadLimit))));
-    }
-
-    if (hasRealFiles) {
-      for (const item of stagedFiles) {
-        if (item.file) {
-          formData.append('files', item.file, item.name);
-        }
-      }
-    } else {
-      formData.append(
-        'sampleFiles',
-        JSON.stringify(
-          stagedFiles.map((f) => ({
-            name: f.name,
-            sizeBytes: f.sizeBytes,
-            mimeType: f.mimeType,
-          }))
-        )
-      );
-    }
-
+    const controller = new AbortController();
+    abortRef.current = controller;
     const startTime = Date.now();
-    const xhr = new XMLHttpRequest();
-    xhrRef.current = xhr;
 
-    xhr.open('POST', '/api/shares');
-
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) {
-        const pct = Math.min(96, Math.round((event.loaded / event.total) * 100));
-        setUploadProgress(pct);
-        const elapsedSec = Math.max(0.2, (Date.now() - startTime) / 1000);
-        const speed = event.loaded / elapsedSec;
-        setUploadSpeedText(`${formatBytes(speed)}/s`);
+    try {
+      if (!isSignedIn) {
+        await ensureGuestSession();
       }
-    };
 
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          const data = JSON.parse(xhr.responseText) as { share: ShareRecord };
-          let current = Math.max(uploadProgress, 35);
-          timerRef.current = window.setInterval(() => {
-            current += 22;
-            if (current >= 100) {
-              if (timerRef.current) {
-                window.clearInterval(timerRef.current);
-                timerRef.current = null;
-              }
-              setUploadProgress(100);
-              setCompletedShare(data.share);
-              onUploadComplete(data.share);
-              setStep('success');
-            } else {
-              setUploadProgress(current);
-            }
-          }, 90);
-        } catch {
-          setUploadError('Invalid server response.');
-          setStep('configure');
+      const uploadedIds: string[] = [];
+      let completedBytes = 0;
+
+      for (const item of stagedFiles) {
+        if (controller.signal.aborted) {
+          throw new DOMException('Upload aborted', 'AbortError');
         }
-      } else {
-        setUploadError('Upload failed. Please check file sizes and try again.');
-        setStep('configure');
+
+        const uploaded = await uploadFileDirect({
+          file: item.file,
+          expirationWindow: expiration,
+          signal: controller.signal,
+          onProgress: (loadedBytes) => {
+            const pct = Math.min(100, Math.round((loadedBytes / Math.max(1, item.sizeBytes)) * 100));
+            setFileProgressMap((prev) => ({ ...prev, [item.id]: pct }));
+
+            const overallBytes = completedBytes + loadedBytes;
+            const overallPct = Math.min(97, Math.round((overallBytes / Math.max(1, totalSize)) * 100));
+            setUploadProgress(overallPct);
+
+            const elapsedSec = Math.max(0.2, (Date.now() - startTime) / 1000);
+            setUploadSpeedText(`${formatBytes(overallBytes / elapsedSec)}/s`);
+          },
+        });
+
+        completedBytes += item.sizeBytes;
+        setFileProgressMap((prev) => ({ ...prev, [item.id]: 100 }));
+        uploadedIds.push(uploaded.id);
       }
-    };
 
-    xhr.onerror = () => {
-      setUploadError('Network error during upload.');
+      const limitNum =
+        downloadLimit.trim() && Number(downloadLimit) > 0
+          ? Math.floor(Number(downloadLimit))
+          : null;
+
+      const created = await createShareBundle({
+        fileIds: uploadedIds,
+        expirationWindow: expiration,
+        password: password.trim() || undefined,
+        maxDownloads: limitNum,
+      });
+
+      setUploadProgress(100);
+      setCompletedShare(created.share);
+      onUploadComplete(created.share);
+      setStep('success');
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setStep('configure');
+        return;
+      }
+      setUploadError(err instanceof Error ? err.message : 'Upload failed. Please try again.');
       setStep('configure');
-    };
-
-    xhr.send(formData);
+    } finally {
+      abortRef.current = null;
+    }
   };
 
-  const shareUrl = completedShare ? `${window.location.origin}/d/${completedShare.code}` : '';
+  const shareToken = completedShare?.shareToken || '';
+  const shareUrl = shareToken ? `${window.location.origin}/s/${shareToken}` : '';
 
   const copyShareUrl = async () => {
     if (!shareUrl) return;
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      // Clipboard fallback
     }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
   };
 
   const resetForAnother = () => {
@@ -230,6 +218,7 @@ export function UploadExperiencePage({
     setExpiration(settings.defaultExpiration);
     setCompletedShare(null);
     setUploadProgress(0);
+    setFileProgressMap({});
     setStep('configure');
   };
 
@@ -556,13 +545,8 @@ export function UploadExperiencePage({
 
               {/* Individual File Progress */}
               <ul className="divide-y divide-light-border dark:divide-dark-border border-t border-light-border dark:border-dark-border">
-                {stagedFiles.map((file, index) => {
-                  const sliceThreshold = (index / stagedFiles.length) * 100;
-                  const sliceSpan = 100 / stagedFiles.length;
-                  const filePct = Math.max(
-                    0,
-                    Math.min(100, Math.round(((uploadProgress - sliceThreshold * 0.4) / (sliceSpan + 40)) * 100))
-                  );
+                {stagedFiles.map((file) => {
+                  const filePct = fileProgressMap[file.id] ?? 0;
                   const isDone = filePct >= 100 || uploadProgress >= 100;
                   const transferred = isDone ? file.sizeBytes : Math.round((file.sizeBytes * filePct) / 100);
 
@@ -644,7 +628,7 @@ export function UploadExperiencePage({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onOpenShareLink(completedShare.code)}
+                        onClick={() => shareToken && onOpenShareLink(shareToken)}
                         aria-label="Open share link"
                         className="inline-flex items-center justify-center p-2 rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-secondary text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface transition-colors duration-state-change shrink-0 cursor-pointer"
                       >
@@ -683,15 +667,13 @@ export function UploadExperiencePage({
                   {completedShare.downloadLimit ? ` · Limit: ${completedShare.downloadLimit}` : ''}
                 </span>
                 <div className="flex items-center gap-2">
-                  {isSignedIn && (
-                    <button
-                      type="button"
-                      onClick={onNavigateDashboard}
-                      className="inline-flex items-center justify-center px-4 py-2 rounded bg-light-surface text-light-on-surface border border-light-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:border-dark-border font-label text-label-md hover:bg-light-surface-secondary dark:hover:bg-dark-surface transition-colors duration-state-change cursor-pointer whitespace-nowrap"
-                    >
-                      View in dashboard
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={onNavigateDashboard}
+                    className="inline-flex items-center justify-center px-4 py-2 rounded bg-light-surface text-light-on-surface border border-light-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:border-dark-border font-label text-label-md hover:bg-light-surface-secondary dark:hover:bg-dark-surface transition-colors duration-state-change cursor-pointer whitespace-nowrap"
+                  >
+                    View in dashboard
+                  </button>
                   <button
                     type="button"
                     onClick={resetForAnother}

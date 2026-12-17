@@ -4,13 +4,30 @@ import { DashboardPage } from './pages/DashboardPage.tsx';
 import { DownloadPage } from './pages/DownloadPage.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { UploadExperiencePage, type StagedUploadFile } from './pages/UploadExperiencePage.tsx';
+import {
+  claimGuestOwnership,
+  deleteOwnerFile,
+  deleteUserAccount,
+  fetchSessionMe,
+  listOwnerShares,
+  previewSignIn,
+  revokeOrRestoreShare,
+  setPreviewJwt,
+  updateShare,
+  updateUserProfile,
+} from './services/api.ts';
+import { signOutSupabase, supabase } from './services/supabaseClient.ts';
 import type { AppRoute, ExpirationOption, ShareRecord, WorkspaceSettings } from './types.ts';
 import { getFileExtension } from './utils/format.ts';
 
 function parseRoute(pathname: string): AppRoute {
+  if (pathname.startsWith('/s/')) {
+    const token = pathname.slice(3).split('/')[0] || '';
+    if (token) return { page: 'download', token };
+  }
   if (pathname.startsWith('/d/')) {
-    const code = pathname.slice(3).split('/')[0] || '';
-    if (code) return { page: 'download', code };
+    const token = pathname.slice(3).split('/')[0] || '';
+    if (token) return { page: 'download', token };
   }
   if (pathname === '/upload') return { page: 'upload' };
   if (pathname === '/dashboard') return { page: 'dashboard', tab: 'overview' };
@@ -30,7 +47,7 @@ function routeToPath(route: AppRoute): string {
       if (route.tab === 'settings') return '/dashboard/settings';
       return '/dashboard';
     case 'download':
-      return `/d/${route.code}`;
+      return `/s/${route.token}`;
     case 'landing':
     default:
       return '/';
@@ -54,13 +71,9 @@ export default function App() {
       return false;
     }
   });
-  const [isSignedIn, setIsSignedIn] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('pugyolink_signed_in') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [appMode, setAppMode] = useState<'preview' | 'production'>('preview');
+  const [googleOAuthEnabled, setGoogleOAuthEnabled] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
   const [stagedFiles, setStagedFiles] = useState<StagedUploadFile[]>([]);
@@ -68,7 +81,6 @@ export default function App() {
   const [loadingShares, setLoadingShares] = useState(true);
   const [settings, setSettings] = useState<WorkspaceSettings>(DEFAULT_SETTINGS);
 
-  // Sync dark class on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
@@ -83,7 +95,6 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Listen for browser back/forward
   useEffect(() => {
     const onPopState = () => {
       setRoute(parseRoute(window.location.pathname));
@@ -101,35 +112,84 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
-  const loadShares = useCallback(async () => {
+  const refreshSessionAndShares = useCallback(async () => {
     setLoadingShares(true);
     try {
-      const res = await fetch('/api/shares');
-      if (res.ok) {
-        const data = (await res.json()) as { shares: ShareRecord[] };
-        setShares(data.shares);
+      const me = await fetchSessionMe();
+      setAppMode(me.appMode);
+      setGoogleOAuthEnabled(me.googleOAuthEnabled);
+
+      const userSignedIn = me.identityType === 'user' && Boolean(me.profile);
+      setIsSignedIn(userSignedIn);
+
+      if (me.profile) {
+        setSettings({
+          displayName: me.profile.displayName,
+          email: me.profile.email,
+          defaultExpiration: me.profile.defaultExpiration,
+          defaultDownloadLimit: me.profile.defaultDownloadLimit,
+          requirePasswordByDefault: false,
+        });
       }
+
+      if (me.authenticated) {
+        const list = await listOwnerShares();
+        setShares(list);
+      } else {
+        setShares([]);
+      }
+    } catch {
+      setShares([]);
     } finally {
       setLoadingShares(false);
     }
   }, []);
 
-  const loadSettings = useCallback(async () => {
-    try {
-      const res = await fetch('/api/settings');
-      if (res.ok) {
-        const data = (await res.json()) as { settings: WorkspaceSettings };
-        setSettings(data.settings);
-      }
-    } catch {
-      // Keep default settings
-    }
-  }, []);
-
+  // Handle OAuth /auth/callback & initial session load
   useEffect(() => {
-    loadShares();
-    loadSettings();
-  }, [loadShares, loadSettings]);
+    let active = true;
+
+    const bootstrap = async () => {
+      if (window.location.pathname === '/auth/callback' && supabase) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          if (data.session) {
+            await claimGuestOwnership().catch(() => null);
+          }
+        } finally {
+          if (active) {
+            window.history.replaceState(null, '', '/dashboard');
+            setRoute({ page: 'dashboard', tab: 'overview' });
+          }
+        }
+      }
+      if (active) {
+        await refreshSessionAndShares();
+      }
+    };
+
+    bootstrap();
+
+    if (supabase) {
+      const { data: sub } = supabase.auth.onAuthStateChange(async (event, session) => {
+        if (!active) return;
+        if (event === 'SIGNED_IN' && session) {
+          await claimGuestOwnership().catch(() => null);
+          await refreshSessionAndShares();
+        } else if (event === 'SIGNED_OUT') {
+          await refreshSessionAndShares();
+        }
+      });
+      return () => {
+        active = false;
+        sub.subscription.unsubscribe();
+      };
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [refreshSessionAndShares]);
 
   const handleNavigateLanding = (anchor?: 'how-it-works' | 'features') => {
     navigate({ page: 'landing' });
@@ -154,64 +214,59 @@ export default function App() {
     navigate({ page: 'upload' });
   };
 
-  const handleSignIn = async (email: string) => {
-    setIsSignedIn(true);
-    try {
-      localStorage.setItem('pugyolink_signed_in', 'true');
-    } catch {
-      // Ignore
-    }
-    if (email && email !== settings.email) {
-      await handleSaveSettings({ email });
-    }
+  const handlePreviewSignIn = async (email: string) => {
+    await previewSignIn(email);
+    await claimGuestOwnership().catch(() => null);
+    await refreshSessionAndShares();
     setSignInOpen(false);
     navigate({ page: 'dashboard', tab: 'overview' });
   };
 
-  const handleSignOut = () => {
-    setIsSignedIn(false);
-    try {
-      localStorage.removeItem('pugyolink_signed_in');
-    } catch {
-      // Ignore
-    }
+  const handleSignOut = async () => {
+    setPreviewJwt(null);
+    await signOutSupabase();
+    await refreshSessionAndShares();
+    navigate({ page: 'landing' });
+  };
+
+  const handleDeleteAccount = async () => {
+    await deleteUserAccount();
+    setPreviewJwt(null);
+    await signOutSupabase();
+    await refreshSessionAndShares();
     navigate({ page: 'landing' });
   };
 
   const handleSaveSettings = async (updated: Partial<WorkspaceSettings>) => {
-    const res = await fetch('/api/settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updated),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { settings: WorkspaceSettings };
-      setSettings(data.settings);
-    }
+    const res = await updateUserProfile(updated);
+    setSettings((prev) => ({
+      ...prev,
+      displayName: res.profile.displayName,
+      email: res.profile.email,
+      defaultExpiration: res.profile.defaultExpiration,
+      defaultDownloadLimit: res.profile.defaultDownloadLimit,
+    }));
   };
 
   const handleUpdateShare = async (
-    code: string,
-    patch: { expiration?: ExpirationOption; revoked?: boolean }
-  ) => {
-    const res = await fetch(`/api/shares/${encodeURIComponent(code)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { share: ShareRecord };
-      setShares((prev) => prev.map((s) => (s.code === code ? data.share : s)));
-    }
+    shareId: string,
+    patch: { expirationWindow?: ExpirationOption; regenerateToken?: boolean }
+  ): Promise<ShareRecord | null> => {
+    const res = await updateShare(shareId, patch);
+    setShares((prev) => prev.map((s) => (s.id === shareId ? res.share : s)));
+    return res.share;
   };
 
-  const handleDeleteShare = async (code: string) => {
-    const res = await fetch(`/api/shares/${encodeURIComponent(code)}`, {
-      method: 'DELETE',
-    });
-    if (res.ok) {
-      setShares((prev) => prev.filter((s) => s.code !== code));
+  const handleRevokeShare = async (shareId: string, restore = false) => {
+    const updated = await revokeOrRestoreShare(shareId, restore);
+    setShares((prev) => prev.map((s) => (s.id === shareId ? updated : s)));
+  };
+
+  const handleDeleteShareFiles = async (fileIds: string[]) => {
+    for (const fileId of fileIds) {
+      await deleteOwnerFile(fileId);
     }
+    await refreshSessionAndShares();
   };
 
   const handleUploadComplete = (newShare: ShareRecord) => {
@@ -246,7 +301,7 @@ export default function App() {
           onUpdateStagedFiles={setStagedFiles}
           settings={settings}
           onUploadComplete={handleUploadComplete}
-          onOpenShareLink={(code) => navigate({ page: 'download', code })}
+          onOpenShareLink={(token) => navigate({ page: 'download', token })}
         />
       )}
 
@@ -256,36 +311,42 @@ export default function App() {
           onChangeTab={(tab) => navigate({ page: 'dashboard', tab })}
           isDark={isDark}
           onToggleTheme={() => setIsDark((d) => !d)}
+          isSignedIn={isSignedIn}
+          onOpenSignIn={() => setSignInOpen(true)}
           shares={shares}
           isLoading={loadingShares}
           settings={settings}
           onSaveSettings={handleSaveSettings}
           onNavigateLanding={() => navigate({ page: 'landing' })}
           onNavigateUpload={() => navigate({ page: 'upload' })}
-          onOpenShareLink={(code) => navigate({ page: 'download', code })}
+          onOpenShareLink={(token) => navigate({ page: 'download', token })}
           onUpdateShare={handleUpdateShare}
-          onDeleteShare={handleDeleteShare}
+          onRevokeShare={handleRevokeShare}
+          onDeleteShareFiles={handleDeleteShareFiles}
           onSignOut={handleSignOut}
+          onDeleteAccount={handleDeleteAccount}
         />
       )}
 
       {route.page === 'download' && (
         <DownloadPage
-          code={route.code}
+          token={route.token}
           isDark={isDark}
           onToggleTheme={() => setIsDark((d) => !d)}
           isSignedIn={isSignedIn}
           onOpenSignIn={() => setSignInOpen(true)}
           onNavigateDashboard={() => navigate({ page: 'dashboard', tab: 'overview' })}
           onNavigateLanding={handleNavigateLanding}
-          onDownloadRecorded={loadShares}
+          onDownloadRecorded={refreshSessionAndShares}
         />
       )}
 
       <SignInModal
         isOpen={signInOpen}
+        appMode={appMode}
+        googleOAuthEnabled={googleOAuthEnabled}
         onClose={() => setSignInOpen(false)}
-        onSignIn={handleSignIn}
+        onPreviewSignIn={handlePreviewSignIn}
       />
 
       <LegalModal
