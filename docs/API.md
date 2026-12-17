@@ -9,7 +9,7 @@ Sensitive endpoints emit `Cache-Control: no-store, no-cache, must-revalidate, pr
 ## Health & Session Authentication
 
 ### `GET /api/health`
-Returns `{ ok, appMode, supabaseConfigured, b2Configured }`.
+Returns `{ ok, appMode, supabaseConfigured, frontendSupabaseConfigured, b2Configured, b2SignContentLength, rateLimiterBackend }`.
 
 ### `POST /api/auth/guest`
 Creates a cryptographically random guest session, persists its SHA-256 hash in `guest_sessions`, and sets the signed `HttpOnly; Secure; SameSite=Lax; Path=/` `pugyo_guest` cookie.
@@ -18,7 +18,7 @@ Creates a cryptographically random guest session, persists its SHA-256 hash in `
 Revokes the active guest session in PostgreSQL and clears the `pugyo_guest` cookie.
 
 ### `GET /api/auth/me`
-Returns the current resolved identity (`user`, `guest`, or unauthenticated), active profile preferences (if signed in), and server-enforced quotas.
+Returns the current resolved identity (`user`, `guest`, or unauthenticated), `googleOAuthEnabled`, `frontendSupabaseConfigured`, active profile preferences (if signed in), and server-enforced quotas.
 
 ### `PATCH /api/auth/profile` *(User Bearer JWT required)*
 Updates `displayName`, `email`, `defaultExpiration` (`24h | 48h | 7d`), or `defaultDownloadLimit`.

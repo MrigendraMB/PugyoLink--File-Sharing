@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test server/tests/*.test.ts"
+    "test:backend": "tsx --test backend/tests/*.test.ts",
+    "test:frontend": "tsx --test frontend/tests/*.test.ts",
+    "test": "npm run test:backend && npm run test:frontend"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1192.0",

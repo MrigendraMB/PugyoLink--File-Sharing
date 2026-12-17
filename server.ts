@@ -1,16 +1,16 @@
 import path from 'path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { createBackendApp, verifyPreviewBearerJwt } from './server/src/app.ts';
-import { loadConfig } from './server/src/config/env.ts';
-import { createB2S3Client } from './server/src/config/storage.ts';
-import { createSupabaseClients } from './server/src/config/supabase.ts';
-import type { JwtVerifier } from './server/src/middleware/auth.middleware.ts';
-import { B2StorageService } from './server/src/services/b2-storage.service.ts';
-import { PreviewLocalAdapter } from './server/src/services/preview-store.ts';
-import { SupabaseStore } from './server/src/services/supabase-store.ts';
-import type { DatabaseAdapter, StorageAdapter } from './server/src/types/index.ts';
-import { logger } from './server/src/utils/logger.ts';
+import { createBackendApp, verifyPreviewBearerJwt } from './backend/src/app.ts';
+import { loadConfig } from './backend/src/config/env.ts';
+import { createB2S3Client } from './backend/src/config/storage.ts';
+import { createSupabaseClients } from './backend/src/config/supabase.ts';
+import type { JwtVerifier } from './backend/src/middleware/auth.middleware.ts';
+import { B2StorageService } from './backend/src/services/b2-storage.service.ts';
+import { PreviewLocalAdapter } from './backend/src/services/preview-store.ts';
+import { SupabaseStore } from './backend/src/services/supabase-store.ts';
+import type { DatabaseAdapter, StorageAdapter } from './backend/src/types/index.ts';
+import { logger } from './backend/src/utils/logger.ts';
 
 async function startServer() {
   const config = loadConfig();
@@ -29,11 +29,15 @@ async function startServer() {
       );
     }
     db = new SupabaseStore(supabaseClients.admin);
-    storage = new B2StorageService(b2Client, config.b2.bucketName);
+    storage = new B2StorageService(b2Client, config.b2.bucketName, {
+      signContentLength: config.b2.signContentLength,
+    });
   } else {
     if (supabaseClients && b2Client) {
       db = new SupabaseStore(supabaseClients.admin);
-      storage = new B2StorageService(b2Client, config.b2.bucketName);
+      storage = new B2StorageService(b2Client, config.b2.bucketName, {
+        signContentLength: config.b2.signContentLength,
+      });
     } else {
       previewAdapter = new PreviewLocalAdapter(
         path.resolve(process.cwd(), '.pugyolink_data', 'preview'),
@@ -41,7 +45,11 @@ async function startServer() {
         config.apiUrl
       );
       db = supabaseClients ? new SupabaseStore(supabaseClients.admin) : previewAdapter;
-      storage = b2Client ? new B2StorageService(b2Client, config.b2.bucketName) : previewAdapter;
+      storage = b2Client
+        ? new B2StorageService(b2Client, config.b2.bucketName, {
+            signContentLength: config.b2.signContentLength,
+          })
+        : previewAdapter;
       if (!b2Client) {
         logger.warn(
           '[PugyoLink] Starting in APP_MODE=preview with isolated local preview storage/DB because Supabase or Backblaze B2 secrets are not configured.'

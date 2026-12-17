@@ -2,16 +2,43 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { validateFrontendSupabaseConfig } from './frontend/src/services/supabaseConfigValidation.ts';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  const fileEnv = loadEnv(mode, process.cwd(), '');
+
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Fail-closed frontend Supabase env validation on production builds; blocks accidental service_role exposure
+      {
+        name: 'validate-frontend-supabase-env',
+        apply: 'build',
+        buildStart() {
+          const appMode = (process.env.APP_MODE ?? fileEnv.APP_MODE ?? '').trim().toLowerCase();
+          const requireSupabase =
+            appMode === 'production' ||
+            (process.env.VITE_REQUIRE_SUPABASE ?? fileEnv.VITE_REQUIRE_SUPABASE ?? '').trim().toLowerCase() === 'true';
+          const viteUrl = (process.env.VITE_SUPABASE_URL ?? fileEnv.VITE_SUPABASE_URL ?? '').trim();
+          const viteKey = (process.env.VITE_SUPABASE_ANON_KEY ?? fileEnv.VITE_SUPABASE_ANON_KEY ?? '').trim();
+
+          if (!requireSupabase && !viteUrl && !viteKey) {
+            // Preview builds without cloud credentials are allowed and fall back to preview auth
+            return;
+          }
+
+          const validationError = validateFrontendSupabaseConfig(viteUrl, viteKey, {
+            requireConfigured: requireSupabase,
+          });
+          if (validationError) {
+            throw new Error(`[PugyoLink] ${validationError}`);
+          }
+        },
+      },
+      // Copies frontend/src/assets into dist/ so root-relative URLs like
+      // "/frontend/src/assets/images/..." still resolve in production builds.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -19,11 +46,11 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'frontend/src/assets');
+          const distAssets = path.resolve(distDir, 'frontend/src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
@@ -36,7 +63,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

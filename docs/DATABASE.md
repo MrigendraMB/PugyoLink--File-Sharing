@@ -1,6 +1,9 @@
 # PugyoLink Database Schema & Integrity Rules
 
-Schema migration lives at `supabase/migrations/0001_initial_schema.sql`.
+Schema migrations live in `supabase/migrations/` and must be applied in order:
+
+1. `supabase/migrations/0001_initial_schema.sql`
+2. `supabase/migrations/0002_outbox_and_upload_hardening.sql`
 
 ---
 
@@ -35,4 +38,8 @@ Schema migration lives at `supabase/migrations/0001_initial_schema.sql`.
 
 - **RLS is enabled (`ENABLE ROW LEVEL SECURITY`) on all 8 tables.**
 - `guest_sessions`, `download_authorizations`, and `deletion_outbox` have **zero** `anon` or `authenticated` policies (strictly server `service_role` only).
-- All 8 `SECURITY DEFINER` RPCs (`resolve_or_rotate_guest_session`, `reserve_upload_quota`, `transfer_guest_ownership`, `create_share_bundle`, `authorize_share_download`, `queue_file_deletion`, `reap_expired_resources`, `claim_deletion_outbox_batch`) have `REVOKE ALL ... FROM PUBLIC, anon, authenticated` and `GRANT EXECUTE ... TO service_role`.
+- All `SECURITY DEFINER` RPCs (`resolve_or_rotate_guest_session`, `reserve_upload_quota`, `transfer_guest_ownership`, `create_share_bundle`, `authorize_share_download`, `queue_file_deletion`, `complete_deletion_outbox_item`, `mark_file_available_if_active`, `reap_expired_resources`, `claim_deletion_outbox_batch`) have `REVOKE ALL ... FROM PUBLIC, anon, authenticated` and `GRANT EXECUTE ... TO service_role`.
+- **`0002_outbox_and_upload_hardening.sql` Guarantees**:
+  - `queue_file_deletion(p_file_id, p_override_b2_upload_id)` persists an overridden `b2_upload_id` if multipart init failed prior to status update and clears `reserved_expires_at`.
+  - `complete_deletion_outbox_item(...)` marks an outbox item completed and transitions `files.upload_status` to `'deleted'` **only when zero** `pending | processing | dead_letter` outbox items remain for that `file_id`.
+  - `mark_file_available_if_active(...)` atomically updates `files` only when `upload_status IN ('pending', 'uploading')`, rejecting completion races against cancellation or expiration reaping.
