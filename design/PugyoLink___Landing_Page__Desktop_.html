@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PugyoLink — Send it. It&#39;s there.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b32bd187cf7aa1b0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-background': '#F7F8FA',
+        'light-on-background': '#20232A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#20232A',
+        'light-surface-secondary': '#F0F2F5',
+        'light-on-surface-secondary': '#565C66',
+        'light-secondary-text': '#686E78',
+        'light-muted': '#767C87',
+        'light-border': '#E4E6EA',
+        'light-primary': '#586BB8',
+        'light-on-primary': '#FFFFFF',
+        'light-success': '#2D7A56',
+        'light-on-success': '#FFFFFF',
+        'light-error': '#A25959',
+        'light-on-error': '#FFFFFF',
+        'dark-background': '#101114',
+        'dark-on-background': '#ECEEF2',
+        'dark-surface': '#1D2027',
+        'dark-on-surface': '#ECEEF2',
+        'dark-surface-secondary': '#17191E',
+        'dark-on-surface-secondary': '#A0A5AF',
+        'dark-secondary-text': '#A0A5AF',
+        'dark-muted': '#737985',
+        'dark-border': '#30343D',
+        'dark-primary': '#8190D8',
+        'dark-on-primary': '#101114',
+        'dark-success': '#55B98A',
+        'dark-on-success': '#101114',
+        'dark-error': '#D97777',
+        'dark-on-error': '#101114',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Navigation -->
+    <header class="border-b border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-secondary">
+      <div class="max-w-5xl mx-auto px-xl h-14 flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-sm">
+          <!-- PugyoLink Geometric Logo -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary dark:text-dark-primary shrink-0">
+            <path d="M6.5 19H17.5C19.9853 19 22 16.9853 22 14.5C22 12.1642 20.2208 10.2442 17.9434 10.0218C17.2131 6.58298 14.1604 4 10.5 4C6.35786 4 3 7.35786 3 11.5C3 11.7975 3.01733 12.091 3.05108 12.3795C1.83232 13.0956 1 14.4212 1 15.95C1 17.6345 2.36553 19 4.05 19H6.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+            <path d="M12 9.5V15.5M12 15.5L9.5 13M12 15.5L14.5 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm">PugyoLink</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-xl">
+          <a href="#how-it-works" data-design-text-token="label-md" class="font-label text-label-md text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">How it works</a>
+          <a href="#features" data-design-text-token="label-md" class="font-label text-label-md text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Features</a>
+          <div class="h-4 w-px bg-light-border dark:bg-dark-border" aria-hidden="true"></div>
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change">Sign in</a>
+          <!-- COMPONENT: button-icon -->
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center p-sm rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface transition-colors duration-state-change ease-state-change">
+            <span id="theme-icon" class="material-symbols-outlined text-body-lg">dark_mode</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-xl py-3xl flex flex-col gap-3xl">
+      <!-- Hero & Upload Area -->
+      <section class="max-w-2xl mx-auto w-full flex flex-col gap-xl">
+        <div class="flex flex-col gap-sm">
+          <!-- COMPONENT: typography-display -->
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-background dark:text-dark-on-background text-balance">Send it. It&#39;s there.</h1>
+          <!-- COMPONENT: typography-body -->
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-secondary-text dark:text-dark-secondary-text text-pretty max-w-prose">Send large files securely. No complicated setup. Just upload, share, and you&#39;re done.</p>
+        </div>
+
+        <!-- Practical Drag-and-Drop Upload Component -->
+        <div id="dropzone" role="button" tabindex="0" aria-label="Drop files here or browse to upload" class="group rounded-md border border-dashed border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface hover:border-light-primary dark:hover:border-dark-primary hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary p-2xl flex flex-col items-center justify-center text-center gap-md cursor-pointer transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+          <div class="w-10 h-10 rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary flex items-center justify-center text-light-on-surface dark:text-dark-on-surface group-hover:text-light-primary dark:group-hover:text-dark-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md">cloud_upload</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+              <span data-design-text-token="label-lg">Drop files here or </span>
+              <span data-design-text-token="label-lg" class="text-light-primary dark:text-dark-primary underline underline-offset-4">browse</span>
+            </p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">
+              Maximum individual file size: 2 GB · Multiple file support · No account required
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Configuration Bar (shown as restrained utility strip) -->
+        <div class="flex flex-wrap items-center justify-between gap-md px-lg py-md rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-body-md text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">schedule</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text">Links expire automatically after 24 hours, 48 hours, or 7 days.</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-muted tabular-nums">TLS 1.3 · Private</span>
+        </div>
+      </section>
+
+      <!-- Concise Supporting Information -->
+      <section id="features" class="max-w-2xl mx-auto w-full pt-xl border-t border-light-border dark:border-dark-border">
+        <div class="grid grid-cols-3 gap-xl">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-body-lg text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">link</span>
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg">Easy file sharing</h2>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text text-pretty">
+              Upload one or multiple files up to 2 GB each and get a clean download link immediately.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-body-lg text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">lock</span>
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg">Optional password protection</h2>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text text-pretty">
+              Add a password or cap total downloads before sharing sensitive deliverables.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-body-lg text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">auto_delete</span>
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg">Automatic expiration</h2>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text text-pretty">
+              Files are privately stored and permanently removed once their expiration window passes.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background">
+      <div class="max-w-5xl mx-auto px-xl py-lg flex items-center justify-between gap-lg">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-muted">PugyoLink · Temporary, private file sharing</span>
+        <div class="flex items-center gap-lg">
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface">Privacy</a>
+          <a href="#" data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface">Terms</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      const root = document.documentElement;
+      if (btn && icon) {
+        btn.addEventListener('click', function () {
+          const isDark = root.classList.toggle('dark');
+          icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

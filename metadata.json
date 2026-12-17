@@ -1,0 +1,6 @@
+{
+  "name": "PugyoLink",
+  "description": "Temporary, private file sharing. Send large files securely with optional password protection, download limits, and automatic expiration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,393 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — PugyoLink</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b32bd187cf7aa1b0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-background': '#F7F8FA',
+        'light-on-background': '#20232A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#20232A',
+        'light-surface-secondary': '#F0F2F5',
+        'light-on-surface-secondary': '#565C66',
+        'light-secondary-text': '#686E78',
+        'light-muted': '#767C87',
+        'light-border': '#E4E6EA',
+        'light-primary': '#586BB8',
+        'light-on-primary': '#FFFFFF',
+        'light-success': '#2D7A56',
+        'light-on-success': '#FFFFFF',
+        'light-error': '#A25959',
+        'light-on-error': '#FFFFFF',
+        'dark-background': '#101114',
+        'dark-on-background': '#ECEEF2',
+        'dark-surface': '#1D2027',
+        'dark-on-surface': '#ECEEF2',
+        'dark-surface-secondary': '#17191E',
+        'dark-on-surface-secondary': '#A0A5AF',
+        'dark-secondary-text': '#A0A5AF',
+        'dark-muted': '#737985',
+        'dark-border': '#30343D',
+        'dark-primary': '#8190D8',
+        'dark-on-primary': '#101114',
+        'dark-success': '#55B98A',
+        'dark-on-success': '#101114',
+        'dark-error': '#D97777',
+        'dark-on-error': '#101114',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Compact Sidebar -->
+    <aside class="hidden md:flex w-56 shrink-0 min-h-screen border-r border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary flex-col justify-between">
+      <div class="flex flex-col gap-xl p-lg">
+        <!-- Brand -->
+        <a href="#" class="inline-flex items-center gap-sm px-sm text-light-on-surface dark:text-dark-on-surface">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary dark:text-dark-primary shrink-0">
+            <path d="M6.5 19H17.5C19.9853 19 22 16.9853 22 14.5C22 12.1642 20.2208 10.2442 17.9434 10.0218C17.2131 6.58298 14.1604 4 10.5 4C6.35786 4 3 7.35786 3 11.5C3 11.7975 3.01733 12.091 3.05108 12.3795C1.83232 13.0956 1 14.4212 1 15.95C1 17.6345 2.36553 19 4.05 19H6.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+            <path d="M12 9.5V15.5M12 15.5L9.5 13M12 15.5L14.5 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm">PugyoLink</span>
+        </a>
+
+        <!-- Navigation -->
+        <nav aria-label="Dashboard" class="flex flex-col gap-xs">
+          <a href="#" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border font-label text-label-md">
+            <span class="material-symbols-outlined text-body-lg text-light-primary dark:text-dark-primary" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change font-label text-label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">folder</span>
+            <span data-design-text-token="label-md">My Files</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change font-label text-label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">link</span>
+            <span data-design-text-token="label-md">Shared Files</span>
+          </a>
+          <a href="#" class="flex items-center gap-md px-md py-sm rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change font-label text-label-md">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- User Info & Theme Toggle at Bottom -->
+      <div class="p-lg border-t border-light-border dark:border-dark-border flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-7 h-7 rounded-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">AM</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate">Alex Mercer</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-muted truncate">alex@studio.io</span>
+          </div>
+        </div>
+        <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface transition-colors duration-state-change shrink-0">
+          <span id="theme-icon" class="material-symbols-outlined text-body-lg">dark_mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 px-2xl py-2xl max-w-5xl flex flex-col gap-2xl">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-background dark:text-dark-on-background">Welcome back, Alex</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text">Your active temporary links and recent uploads.</p>
+        </div>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">cloud_upload</span>
+          <span data-design-text-token="label-md">Upload files</span>
+        </button>
+      </div>
+
+      <!-- Compact Overview Strip (avoiding oversized statistic cards) -->
+      <section aria-label="Storage and link summary" class="grid grid-cols-4 border border-light-border dark:border-dark-border rounded-md bg-light-surface dark:bg-dark-surface divide-x divide-light-border dark:divide-dark-border">
+        <div class="px-lg py-md flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text">Active files</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">14</span>
+        </div>
+        <div class="px-lg py-md flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text">Storage occupied</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">3.84 GB</span>
+        </div>
+        <div class="px-lg py-md flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text">Total downloads</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">286</span>
+        </div>
+        <div class="px-lg py-md flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text">Files expiring soon</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">3</span>
+        </div>
+      </section>
+
+      <!-- Recent Files Table -->
+      <section class="flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-lg">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-background dark:text-dark-on-background">Recent files</h2>
+            <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">View all files</a>
+          </div>
+          <div class="relative flex items-center w-64">
+            <span aria-hidden="true" class="material-symbols-outlined text-body-md text-light-muted dark:text-dark-muted absolute left-md pointer-events-none">search</span>
+            <input type="search" aria-label="Filter recent files" placeholder="Filter files..." class="w-full pl-2xl pr-md py-xs rounded border border-light-border bg-light-surface text-light-on-surface placeholder:text-light-muted dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface dark:placeholder:text-dark-muted font-body text-body-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus:border-light-primary dark:focus:border-dark-primary">
+          </div>
+        </div>
+
+        <!-- COMPONENT: table-standard -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto border border-light-border dark:border-dark-border rounded-md bg-light-surface dark:bg-dark-surface">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary">
+                <th scope="col" class="py-sm px-lg font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text"><span data-design-text-token="label-sm">File</span></th>
+                <th scope="col" class="py-sm px-md font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text"><span data-design-text-token="label-sm">Size</span></th>
+                <th scope="col" class="py-sm px-md font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text"><span data-design-text-token="label-sm">Upload date</span></th>
+                <th scope="col" class="py-sm px-md font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text"><span data-design-text-token="label-sm">Expiration</span></th>
+                <th scope="col" class="py-sm px-md font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text text-right"><span data-design-text-token="label-sm">Downloads</span></th>
+                <th scope="col" class="py-sm px-md font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text"><span data-design-text-token="label-sm">Status</span></th>
+                <th scope="col" class="py-sm px-lg font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text text-right"><span data-design-text-token="label-sm">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-border dark:divide-dark-border">
+              <tr class="hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+                <td class="py-md px-lg">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-body-lg text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">picture_as_pdf</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Q4_Product_Roadmap.pdf</span>
+                  </div>
+                </td>
+                <td class="py-md px-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">14.2 MB</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">Dec 16, 14:10</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">In 18h</span></td>
+                <td class="py-md px-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">12</span></td>
+                <td class="py-md px-md">
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+                  </span>
+                </td>
+                <td class="py-md px-lg text-right relative">
+                  <div class="inline-flex items-center gap-xs">
+                    <button type="button" onclick="copyRowLink(this)" aria-label="Copy link for Q4_Product_Roadmap.pdf" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">content_copy</span></button>
+                    <button type="button" onclick="toggleRowMenu(&#39;row-menu-1&#39;)" aria-label="More actions for Q4_Product_Roadmap.pdf" aria-expanded="false" aria-controls="row-menu-1" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">more_horiz</span></button>
+                  </div>
+                  <div id="row-menu-1" hidden class="absolute right-lg top-12 z-20 w-44 rounded-md border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface py-xs text-left shadow-sm">
+                    <button type="button" class="w-full px-md py-sm flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-md text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">content_copy</span>
+                      <span data-design-text-token="label-sm">Copy link</span>
+                    </button>
+                    <button type="button" class="w-full px-md py-sm flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-md text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">schedule</span>
+                      <span data-design-text-token="label-sm">Edit expiration</span>
+                    </button>
+                    <button type="button" class="w-full px-md py-sm flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-md text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">link_off</span>
+                      <span data-design-text-token="label-sm">Revoke access</span>
+                    </button>
+                    <div class="my-xs border-t border-light-border dark:border-dark-border"></div>
+                    <button type="button" class="w-full px-md py-sm flex items-center gap-sm text-light-error dark:text-dark-error hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                      <span data-design-text-token="label-sm">Delete file</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+                <td class="py-md px-lg">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-body-lg text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">folder_zip</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Design_System_Assets.zip</span>
+                  </div>
+                </td>
+                <td class="py-md px-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">142.8 MB</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">Dec 15, 09:42</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">In 6d</span></td>
+                <td class="py-md px-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">48</span></td>
+                <td class="py-md px-md">
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Protected</span>
+                  </span>
+                </td>
+                <td class="py-md px-lg text-right">
+                  <div class="inline-flex items-center gap-xs">
+                    <button type="button" aria-label="Copy link for Design_System_Assets.zip" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">content_copy</span></button>
+                    <button type="button" aria-label="More actions for Design_System_Assets.zip" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">more_horiz</span></button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+                <td class="py-md px-lg">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-body-lg text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">movie</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Onboarding_Walkthrough.mp4</span>
+                  </div>
+                </td>
+                <td class="py-md px-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">1.24 GB</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">Dec 15, 16:05</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">In 3h</span></td>
+                <td class="py-md px-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">9</span></td>
+                <td class="py-md px-md">
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Expiring</span>
+                  </span>
+                </td>
+                <td class="py-md px-lg text-right">
+                  <div class="inline-flex items-center gap-xs">
+                    <button type="button" aria-label="Copy link for Onboarding_Walkthrough.mp4" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">content_copy</span></button>
+                    <button type="button" aria-label="More actions for Onboarding_Walkthrough.mp4" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">more_horiz</span></button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+                <td class="py-md px-lg">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-body-lg text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">description</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Client_Contract_v3.docx</span>
+                  </div>
+                </td>
+                <td class="py-md px-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">842 KB</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">Dec 14, 11:20</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">In 5d</span></td>
+                <td class="py-md px-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">4</span></td>
+                <td class="py-md px-md">
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary text-light-on-surface dark:text-dark-on-surface">
+                    <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+                  </span>
+                </td>
+                <td class="py-md px-lg text-right">
+                  <div class="inline-flex items-center gap-xs">
+                    <button type="button" aria-label="Copy link for Client_Contract_v3.docx" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">content_copy</span></button>
+                    <button type="button" aria-label="More actions for Client_Contract_v3.docx" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">more_horiz</span></button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary transition-colors duration-state-change">
+                <td class="py-md px-lg">
+                  <div class="flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-body-lg text-light-secondary-text dark:text-dark-secondary-text" aria-hidden="true">image</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Hero_Photography_RAW.jpg</span>
+                  </div>
+                </td>
+                <td class="py-md px-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">28.4 MB</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">Dec 11, 18:30</span></td>
+                <td class="py-md px-md"><span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-muted tabular-nums">Expired</span></td>
+                <td class="py-md px-md text-right"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">31</span></td>
+                <td class="py-md px-md">
+                  <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary text-light-error dark:text-dark-error">
+                    <span class="w-1.5 h-1.5 rounded-full bg-light-error dark:bg-dark-error" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Expired</span>
+                  </span>
+                </td>
+                <td class="py-md px-lg text-right">
+                  <div class="inline-flex items-center gap-xs">
+                    <button type="button" aria-label="More actions for Hero_Photography_RAW.jpg" class="p-xs rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface dark:hover:bg-dark-surface"><span class="material-symbols-outlined text-body-lg">more_horiz</span></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function toggleRowMenu(id) {
+      var menu = document.getElementById(id);
+      if (menu) menu.hidden = !menu.hidden;
+    }
+    function copyRowLink(btn) {
+      var icon = btn.querySelector('.material-symbols-outlined');
+      if (icon) {
+        icon.textContent = 'check';
+        setTimeout(function () { icon.textContent = 'content_copy'; }, 1200);
+      }
+    }
+    (function () {
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      const root = document.documentElement;
+      if (btn && icon) {
+        btn.addEventListener('click', function () {
+          const isDark = root.classList.toggle('dark');
+          icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

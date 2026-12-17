@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Experience — PugyoLink</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b32bd187cf7aa1b0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-background': '#F7F8FA',
+        'light-on-background': '#20232A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#20232A',
+        'light-surface-secondary': '#F0F2F5',
+        'light-on-surface-secondary': '#565C66',
+        'light-secondary-text': '#686E78',
+        'light-muted': '#767C87',
+        'light-border': '#E4E6EA',
+        'light-primary': '#586BB8',
+        'light-on-primary': '#FFFFFF',
+        'light-success': '#2D7A56',
+        'light-on-success': '#FFFFFF',
+        'light-error': '#A25959',
+        'light-on-error': '#FFFFFF',
+        'dark-background': '#101114',
+        'dark-on-background': '#ECEEF2',
+        'dark-surface': '#1D2027',
+        'dark-on-surface': '#ECEEF2',
+        'dark-surface-secondary': '#17191E',
+        'dark-on-surface-secondary': '#A0A5AF',
+        'dark-secondary-text': '#A0A5AF',
+        'dark-muted': '#737985',
+        'dark-border': '#30343D',
+        'dark-primary': '#8190D8',
+        'dark-on-primary': '#101114',
+        'dark-success': '#55B98A',
+        'dark-on-success': '#101114',
+        'dark-error': '#D97777',
+        'dark-on-error': '#101114',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Navigation (shared public shell) -->
+    <header class="border-b border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-secondary">
+      <div class="max-w-5xl mx-auto px-xl h-14 flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary dark:text-dark-primary shrink-0">
+            <path d="M6.5 19H17.5C19.9853 19 22 16.9853 22 14.5C22 12.1642 20.2208 10.2442 17.9434 10.0218C17.2131 6.58298 14.1604 4 10.5 4C6.35786 4 3 7.35786 3 11.5C3 11.7975 3.01733 12.091 3.05108 12.3795C1.83232 13.0956 1 14.4212 1 15.95C1 17.6345 2.36553 19 4.05 19H6.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+            <path d="M12 9.5V15.5M12 15.5L9.5 13M12 15.5L14.5 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm">PugyoLink</span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-xl">
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface">How it works</a>
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface">Features</a>
+          <div class="h-4 w-px bg-light-border dark:bg-dark-border" aria-hidden="true"></div>
+          <a href="#" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">Sign in</a>
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center p-sm rounded text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface transition-colors duration-state-change ease-state-change">
+            <span id="theme-icon" class="material-symbols-outlined text-body-lg">dark_mode</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Upload Workspace -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-xl py-2xl flex flex-col gap-xl">
+      <!-- Workflow State Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-light-border dark:border-dark-border">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-background dark:text-dark-on-background">Upload &amp; share files</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">3 files selected · 214.6 MB total · 2 GB max per file</p>
+        </div>
+
+        <div role="tablist" aria-label="Upload workflow states" class="inline-flex p-xs rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary gap-xs">
+          <button type="button" role="tab" aria-selected="true" data-step="configure" class="step-tab px-md py-xs rounded-sm font-label text-label-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border">
+            <span data-design-text-token="label-sm">1. Configure</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-step="uploading" class="step-tab px-md py-xs rounded-sm font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span data-design-text-token="label-sm">2. Uploading</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-step="success" class="step-tab px-md py-xs rounded-sm font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span data-design-text-token="label-sm">3. Link ready</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 1: FILE SELECTION & SHARING CONFIGURATION -->
+      <section id="panel-configure" class="flex flex-col gap-xl">
+        <!-- Compact File List -->
+        <div class="border border-light-border dark:border-dark-border rounded-md bg-light-surface dark:bg-dark-surface overflow-hidden">
+          <div class="px-lg py-md border-b border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Selected files (3)</span>
+            <button type="button" class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary underline underline-offset-4">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-sm">Add more files</span>
+            </button>
+          </div>
+
+          <ul class="divide-y divide-light-border dark:divide-dark-border">
+            <li class="px-lg py-md flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="material-symbols-outlined text-headline-md text-light-secondary-text dark:text-dark-secondary-text shrink-0" aria-hidden="true">picture_as_pdf</span>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Q4_Product_Roadmap.pdf</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">14.2 MB · PDF</span>
+                </div>
+              </div>
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Remove Q4_Product_Roadmap.pdf" class="p-xs rounded text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary">
+                <span class="material-symbols-outlined text-body-lg">close</span>
+              </button>
+            </li>
+
+            <li class="px-lg py-md flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="material-symbols-outlined text-headline-md text-light-secondary-text dark:text-dark-secondary-text shrink-0" aria-hidden="true">folder_zip</span>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Design_System_Assets.zip</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">142.8 MB · ZIP</span>
+                </div>
+              </div>
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Remove Design_System_Assets.zip" class="p-xs rounded text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary">
+                <span class="material-symbols-outlined text-body-lg">close</span>
+              </button>
+            </li>
+
+            <li class="px-lg py-md flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="material-symbols-outlined text-headline-md text-light-secondary-text dark:text-dark-secondary-text shrink-0" aria-hidden="true">movie</span>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Onboarding_Walkthrough.mp4</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">57.6 MB · MP4</span>
+                </div>
+              </div>
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Remove Onboarding_Walkthrough.mp4" class="p-xs rounded text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-secondary dark:hover:bg-dark-surface-secondary">
+                <span class="material-symbols-outlined text-body-lg">close</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Sharing Configuration Form -->
+        <div class="border border-light-border dark:border-dark-border rounded-md bg-light-surface dark:bg-dark-surface p-xl flex flex-col gap-lg">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Sharing settings</h2>
+
+          <div class="flex flex-col gap-lg">
+            <!-- Expiration -->
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Expiration</span>
+              <div class="grid grid-cols-3 border border-light-border dark:border-dark-border rounded overflow-hidden bg-light-surface-secondary dark:bg-dark-surface-secondary max-w-md" role="radiogroup" aria-label="Link expiration">
+                <button type="button" role="radio" aria-checked="true" onclick="selectExpiration(this)" class="exp-btn py-sm px-md font-label text-label-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border-r border-light-border dark:border-dark-border">
+                  <span data-design-text-token="label-sm">24 hours</span>
+                </button>
+                <button type="button" role="radio" aria-checked="false" onclick="selectExpiration(this)" class="exp-btn py-sm px-md font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface border-r border-light-border dark:border-dark-border">
+                  <span data-design-text-token="label-sm">48 hours</span>
+                </button>
+                <button type="button" role="radio" aria-checked="false" onclick="selectExpiration(this)" class="exp-btn py-sm px-md font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                  <span data-design-text-token="label-sm">7 days</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+              <!-- Optional Password -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Password (optional)</span>
+                <input type="password" placeholder="No password" class="w-full px-md py-sm rounded border border-light-border bg-light-surface text-light-on-surface placeholder:text-light-muted dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:placeholder:text-dark-muted font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus:border-light-primary dark:focus:border-dark-primary">
+              </label>
+
+              <!-- Optional Download Limit -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="number" class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Download limit (optional)</span>
+                <input type="number" min="1" placeholder="Unlimited" class="w-full px-md py-sm rounded border border-light-border bg-light-surface text-light-on-surface placeholder:text-light-muted dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:placeholder:text-dark-muted font-body text-body-md tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus:border-light-primary dark:focus:border-dark-primary">
+              </label>
+            </div>
+          </div>
+
+          <div class="pt-md border-t border-light-border dark:border-dark-border flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text">Files are encrypted in transit and deleted automatically upon expiration.</span>
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="showStep(&#39;uploading&#39;)" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change shrink-0">
+              <span data-design-text-token="label-md">Upload and generate link</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: UPLOAD PROGRESS -->
+      <section id="panel-uploading" hidden class="flex flex-col gap-lg">
+        <div class="border border-light-border dark:border-dark-border rounded-md bg-light-surface dark:bg-dark-surface p-xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Uploading 3 files…</h2>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">146.0 MB of 214.6 MB · 48.2 MB/s · 2s remaining</p>
+            </div>
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="showStep(&#39;configure&#39;)" class="inline-flex items-center justify-center px-lg py-sm rounded bg-light-surface text-light-on-surface border border-light-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:border-dark-border font-label text-label-md hover:bg-light-surface-secondary dark:hover:bg-dark-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Cancel</span>
+            </button>
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text">Overall progress</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">68%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+              <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 68%;"></div>
+            </div>
+          </div>
+
+          <!-- Individual File Progress -->
+          <ul class="divide-y divide-light-border dark:divide-dark-border border-t border-light-border dark:border-dark-border">
+            <li class="py-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-md">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Q4_Product_Roadmap.pdf</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-success dark:text-dark-success tabular-nums">14.2 MB · Completed</span>
+              </div>
+              <div class="w-full h-1 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                <div class="h-full bg-light-success dark:bg-dark-success rounded-full" style="width: 100%;"></div>
+              </div>
+            </li>
+
+            <li class="py-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-md">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Design_System_Assets.zip</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">114.2 MB / 142.8 MB · 80%</span>
+              </div>
+              <div class="w-full h-1 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 80%;"></div>
+              </div>
+            </li>
+
+            <li class="py-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-md">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Onboarding_Walkthrough.mp4</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">17.6 MB / 57.6 MB · 31%</span>
+              </div>
+              <div class="w-full h-1 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+                <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 31%;"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- STEP 3: SUCCESS STATE -->
+      <section id="panel-success" hidden class="flex flex-col gap-lg">
+        <div class="border border-light-border dark:border-dark-border rounded-md bg-light-surface dark:bg-dark-surface p-xl flex flex-col gap-xl">
+          <div class="flex items-start justify-between gap-lg pb-lg border-b border-light-border dark:border-dark-border">
+            <div class="flex items-start gap-md">
+              <span class="material-symbols-outlined text-headline-md text-light-success dark:text-dark-success mt-xs" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col gap-xs">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Upload completed</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">3 files (214.6 MB) · Expires Dec 17, 2026 at 7:20 PM</p>
+              </div>
+            </div>
+            <!-- COMPONENT: badge-status -->
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-sm border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary text-light-on-surface dark:text-dark-on-surface">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Link active</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-xl items-start">
+            <!-- Share URL & Details -->
+            <div class="md:col-span-2 flex flex-col gap-lg">
+              <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Sharing URL</span>
+                <div class="flex items-center gap-sm">
+                  <input type="text" readonly value="https://pugyolink.app/d/9x4m-k2p8" aria-label="Sharing URL" class="flex-1 px-md py-sm rounded border border-light-border bg-light-surface-secondary text-light-on-surface dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface font-mono text-mono-md focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                  <!-- COMPONENT: button-primary -->
+                  <button id="copy-link-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-xs px-lg py-sm rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity duration-state-change shrink-0">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                    <span id="copy-link-label" data-design-text-token="label-md">Copy link</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-xs pt-sm border-t border-light-border dark:border-dark-border">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text">Included files</span>
+                <ul class="flex flex-col gap-xs">
+                  <li class="flex items-center justify-between text-body-sm">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Q4_Product_Roadmap.pdf</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">14.2 MB</span>
+                  </li>
+                  <li class="flex items-center justify-between text-body-sm">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Design_System_Assets.zip</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">142.8 MB</span>
+                  </li>
+                  <li class="flex items-center justify-between text-body-sm">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Onboarding_Walkthrough.mp4</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary-text dark:text-dark-secondary-text tabular-nums">57.6 MB</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- QR Code -->
+            <div class="flex flex-col items-center gap-sm p-lg rounded border border-light-border dark:border-dark-border bg-light-surface-secondary dark:bg-dark-surface-secondary">
+              <div class="p-sm bg-light-surface rounded border border-light-border">
+                <svg width="104" height="104" viewBox="0 0 21 21" fill="none" aria-label="QR code for share link" class="text-light-on-background">
+                  <rect x="0" y="0" width="7" height="7" stroke="currentColor" stroke-width="2" fill="none"></rect>
+                  <rect x="2.5" y="2.5" width="2" height="2" fill="currentColor"></rect>
+                  <rect x="14" y="0" width="7" height="7" stroke="currentColor" stroke-width="2" fill="none"></rect>
+                  <rect x="16.5" y="2.5" width="2" height="2" fill="currentColor"></rect>
+                  <rect x="0" y="14" width="7" height="7" stroke="currentColor" stroke-width="2" fill="none"></rect>
+                  <rect x="2.5" y="16.5" width="2" height="2" fill="currentColor"></rect>
+                  <path d="M9 1H11V3H9V1ZM9 5H12V7H9V5ZM1 9H3V12H1V9ZM5 9H8V11H5V9ZM10 9H13V12H10V9ZM15 9H17V11H15V9ZM19 9H21V12H19V9ZM9 13H11V16H9V13ZM13 13H16V15H13V13ZM18 13H21V15H18V13ZM11 17H14V19H11V17ZM16 17H19V20H16V17Z" fill="currentColor"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text text-center">Scan to open on mobile</span>
+            </div>
+          </div>
+
+          <div class="pt-lg border-t border-light-border dark:border-dark-border flex items-center justify-between">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary-text dark:text-dark-secondary-text">Expiration: 24 hours · Password: None</span>
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="showStep(&#39;configure&#39;)" class="inline-flex items-center justify-center px-lg py-sm rounded bg-light-surface text-light-on-surface border border-light-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:border-dark-border font-label text-label-md hover:bg-light-surface-secondary dark:hover:bg-dark-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Share another file</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function showStep(step) {
+      const panels = ['configure', 'uploading', 'success'];
+      panels.forEach(function (name) {
+        const el = document.getElementById('panel-' + name);
+        if (el) el.hidden = (name !== step);
+      });
+      document.querySelectorAll('.step-tab').forEach(function (tab) {
+        const active = tab.getAttribute('data-step') === step;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          tab.className = 'step-tab px-md py-xs rounded-sm font-label text-label-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border';
+        } else {
+          tab.className = 'step-tab px-md py-xs rounded-sm font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface';
+        }
+      });
+    }
+
+    function selectExpiration(btn) {
+      const buttons = document.querySelectorAll('.exp-btn');
+      buttons.forEach(function (el, idx) {
+        const active = el === btn;
+        el.setAttribute('aria-checked', active ? 'true' : 'false');
+        const borderClass = idx < 2 ? ' border-r border-light-border dark:border-dark-border' : '';
+        if (active) {
+          el.className = 'exp-btn py-sm px-md font-label text-label-sm bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface' + borderClass;
+        } else {
+          el.className = 'exp-btn py-sm px-md font-label text-label-sm text-light-secondary-text dark:text-dark-secondary-text hover:text-light-on-surface dark:hover:text-dark-on-surface' + borderClass;
+        }
+      });
+    }
+
+    document.querySelectorAll('.step-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        showStep(tab.getAttribute('data-step'));
+      });
+    });
+
+    (function () {
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      const root = document.documentElement;
+      if (btn && icon) {
+        btn.addEventListener('click', function () {
+          const isDark = root.classList.toggle('dark');
+          icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+      const copyBtn = document.getElementById('copy-link-btn');
+      const copyLabel = document.getElementById('copy-link-label');
+      if (copyBtn && copyLabel) {
+        copyBtn.addEventListener('click', function () {
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () { copyLabel.textContent = 'Copy link'; }, 1500);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
