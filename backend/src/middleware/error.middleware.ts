@@ -4,7 +4,7 @@ import { logger } from '../utils/logger.ts';
 
 export function errorMiddleware(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ) {
@@ -20,7 +20,13 @@ export function errorMiddleware(
   }
 
   const message = err instanceof Error ? err.message : 'Unexpected server error';
-  logger.error('Unhandled API error', { message });
+  const errorName = err instanceof Error ? err.name : 'UnknownError';
+  logger.error('Unhandled API error', {
+    method: req.method,
+    path: req.path,
+    errorName,
+    message,
+  });
 
   res.status(500).json({
     error: {

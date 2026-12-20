@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { createTestHarness } from './helpers/test-harness.ts';
 
@@ -283,5 +285,114 @@ describe('Uploads & Downloads: Verification, Concurrency, Idempotency & Brute Fo
       body: JSON.stringify({ fileId }),
     });
     assert.equal(dlRes.status, 410);
+  });
+
+  it('qualifies share_links.download_count in authorize_share_download migration 0004 and restricts execution to service_role', () => {
+    const migrationPath = path.resolve(
+      process.cwd(),
+      'supabase/migrations/0004_fix_authorize_share_download_ambiguity.sql'
+    );
+    const sql = fs.readFileSync(migrationPath, 'utf8');
+
+    assert.match(sql, /UPDATE public\.share_links sl/);
+    assert.match(sql, /SET download_count = sl\.download_count \+ 1/);
+    assert.match(sql, /WHERE sl\.id = v_share\.id/);
+    assert.match(sql, /RETURNING sl\.download_count INTO v_share\.download_count;/);
+    assert.match(
+      sql,
+      /REVOKE ALL ON FUNCTION public\.authorize_share_download\(TEXT, UUID, TEXT, BOOLEAN, INTEGER\) FROM PUBLIC, anon, authenticated;/
+    );
+    assert.match(
+      sql,
+      /GRANT EXECUTE ON FUNCTION public\.authorize_share_download\(TEXT, UUID, TEXT, BOOLEAN, INTEGER\) TO service_role;/
+    );
+  });
+
+  it('does not increment download_count more than once for concurrent duplicate requests with the same Idempotency-Key, while separate keys increment once each', async () => {
+    const h = await createTestHarness();
+    cleanupFn = h.close;
+    const userJwt = await h.issueUserJwt('u-dup', 'dup@example.com');
+
+    const init = await fetch(`${h.baseUrl}/api/uploads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userJwt}` },
+      body: JSON.stringify({ filename: 'report.pdf', sizeBytes: 64 }),
+    });
+    const { fileId } = (await init.json()) as { fileId: string };
+    const rec = (await h.db.getFileById(fileId))!;
+    h.storage.putFakeObject(rec.storageKey, Buffer.alloc(64, 1));
+    await fetch(`${h.baseUrl}/api/uploads/${fileId}/complete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userJwt}` },
+      body: JSON.stringify({}),
+    });
+
+    const shareRes = await fetch(`${h.baseUrl}/api/shares`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${userJwt}` },
+      body: JSON.stringify({ fileIds: [fileId], expirationWindow: '24h', maxDownloads: 5 }),
+    });
+    const { share, shareToken } = (await shareRes.json()) as {
+      share: { id: string };
+      shareToken: string;
+    };
+
+    // Concurrent duplicate requests sharing the exact same Idempotency-Key
+    const sameKey = 'same-attempt-key-12345';
+    const concurrentSameKey = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        fetch(`${h.baseUrl}/api/downloads/${shareToken}/authorize`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': sameKey,
+          },
+          body: JSON.stringify({ fileId }),
+        })
+      )
+    );
+
+    // None of them may fail with 500; 200 (or 409 AUTHORIZATION_INCOMPLETE if racing before encrypted URL save)
+    for (const res of concurrentSameKey) {
+      assert.ok(
+        res.status === 200 || res.status === 409,
+        `Expected 200 or 409 for concurrent same-key replay, got ${res.status}`
+      );
+    }
+
+    // Replaying the same key after completion returns reused=true and downloadCount=1
+    const replayAfter = await fetch(`${h.baseUrl}/api/downloads/${shareToken}/authorize`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': sameKey,
+      },
+      body: JSON.stringify({ fileId }),
+    });
+    assert.equal(replayAfter.status, 200);
+    const replayJson = (await replayAfter.json()) as { reused: boolean; downloadCount: number };
+    assert.equal(replayJson.reused, true);
+    assert.equal(replayJson.downloadCount, 1);
+
+    // A genuinely new download attempt with a different Idempotency-Key increments downloadCount to 2
+    const secondAttempt = await fetch(`${h.baseUrl}/api/downloads/${shareToken}/authorize`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'second-attempt-key-12345',
+      },
+      body: JSON.stringify({ fileId }),
+    });
+    assert.equal(secondAttempt.status, 200);
+    const secondJson = (await secondAttempt.json()) as { reused: boolean; downloadCount: number };
+    assert.equal(secondJson.reused, false);
+    assert.equal(secondJson.downloadCount, 2);
+
+    const statsRes = await fetch(`${h.baseUrl}/api/shares/${share.id}/stats`, {
+      headers: { Authorization: `Bearer ${userJwt}` },
+    });
+    assert.equal(statsRes.status, 200);
+    const statsJson = (await statsRes.json()) as { downloadCount: number };
+    assert.equal(statsJson.downloadCount, 2);
   });
 });

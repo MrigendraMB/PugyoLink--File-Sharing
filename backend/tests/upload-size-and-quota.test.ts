@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { S3Client } from '@aws-sdk/client-s3';
 import { createBackendApp, verifyPreviewBearerJwt } from '../src/app.ts';
+import { createB2S3Client } from '../src/config/storage.ts';
 import { B2StorageService } from '../src/services/b2-storage.service.ts';
 import { PreviewLocalAdapter } from '../src/services/preview-store.ts';
 import { createTestHarness } from './helpers/test-harness.ts';
@@ -44,6 +45,40 @@ describe('Upload Size Signing, Multipart Part Validation & Concurrent Quota Enfo
       !(unsignedPut.searchParams.get('X-Amz-SignedHeaders') || '').split(';').includes('content-length'),
       'Fallback toggle B2_SIGN_CONTENT_LENGTH=false should omit content-length from signed headers'
     );
+  });
+
+  it('generates path-style B2 presigned URLs without default CRC32 checksum headers or extra signed headers', async () => {
+    const s3 = createB2S3Client({
+      b2: {
+        endpoint: 'https://s3.us-east-005.backblazeb2.com',
+        region: 'us-east-005',
+        bucketName: 'pugyolink-files',
+        accessKeyId: 'test-key-id',
+        secretAccessKey: 'test-secret-key',
+        signContentLength: true,
+        isConfigured: true,
+      },
+    } as any);
+    assert.ok(s3, 'createB2S3Client should return an S3Client when B2 is configured');
+
+    const storage = new B2StorageService(s3, 'pugyolink-files', { signContentLength: true });
+    const putUrl = new URL(await storage.signPutObjectUrl('uploads/guest/g1/hello.txt', 'text/plain', 12, 900));
+    assert.equal(putUrl.origin, 'https://s3.us-east-005.backblazeb2.com');
+    assert.equal(putUrl.pathname, '/pugyolink-files/uploads/guest/g1/hello.txt');
+    assert.equal(putUrl.searchParams.get('X-Amz-SignedHeaders'), 'content-length;host');
+    assert.equal(putUrl.searchParams.get('X-Amz-Expires'), '900');
+    assert.equal(putUrl.searchParams.has('x-amz-sdk-checksum-algorithm'), false);
+    assert.equal(putUrl.searchParams.has('x-amz-checksum-crc32'), false);
+
+    const partUrl = new URL(
+      await storage.signUploadPartUrl('uploads/guest/g1/big.bin', 'upload-123', 1, 5 * 1024 * 1024, 900)
+    );
+    assert.equal(partUrl.pathname, '/pugyolink-files/uploads/guest/g1/big.bin');
+    assert.equal(partUrl.searchParams.get('X-Amz-SignedHeaders'), 'content-length;host');
+    assert.equal(partUrl.searchParams.get('partNumber'), '1');
+    assert.equal(partUrl.searchParams.get('uploadId'), 'upload-123');
+    assert.equal(partUrl.searchParams.has('x-amz-sdk-checksum-algorithm'), false);
+    assert.equal(partUrl.searchParams.has('x-amz-checksum-crc32'), false);
   });
 
   it('rejects mismatched Content-Length / payload byte size on preview storage PUT endpoints', async () => {

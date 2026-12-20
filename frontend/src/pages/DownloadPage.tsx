@@ -1,9 +1,10 @@
 import { AlertCircle, ArrowLeft, Download, Lock } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { FileTypeIcon } from '../components/FileTypeIcon.tsx';
 import { PublicHeader } from '../components/PublicHeader.tsx';
 import { StatusBadge } from '../components/StatusBadge.tsx';
 import { ApiError, authorizeDownload, getPublicShare, verifySharePassword } from '../services/api.ts';
+import { DownloadCoordinator } from '../services/downloadCoordinator.ts';
 import type { PublicShareView } from '../types.ts';
 import { formatBytes, formatExpiryFull } from '../utils/format.ts';
 
@@ -37,27 +38,38 @@ export function DownloadPage({
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [unlockToken, setUnlockToken] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const downloadCoordinatorRef = useRef<DownloadCoordinator | null>(null);
+  if (!downloadCoordinatorRef.current) {
+    downloadCoordinatorRef.current = new DownloadCoordinator();
+  }
 
-  const fetchShare = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchShare = async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const data = await getPublicShare(token);
       setShare(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'This link could not be found.');
-      setShare(null);
+      if (!silent) {
+        setError(err instanceof Error ? err.message : 'This link could not be found.');
+        setShare(null);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
+    downloadCoordinatorRef.current?.reset();
     setUnlockToken(null);
     setPassword('');
     setPasswordError(null);
     setDownloadError(null);
-    fetchShare();
+    fetchShare(false);
   }, [token]);
 
   const handleVerifyPassword = async (e: FormEvent) => {
@@ -75,31 +87,29 @@ export function DownloadPage({
   };
 
   const handleDownloadFile = async (fileId: string, filename: string) => {
+    const coordinator = downloadCoordinatorRef.current!;
+    if (coordinator.isInFlight(fileId)) {
+      return;
+    }
+
     setDownloadError(null);
     setDownloadingId(fileId);
-    const idempotencyKey = crypto.randomUUID();
-
-    const attemptAuthorize = async () =>
-      authorizeDownload({
-        token,
-        fileId,
-        idempotencyKey,
-        unlockToken,
-      });
 
     try {
-      let auth;
-      try {
-        auth = await attemptAuthorize();
-      } catch (err) {
-        // Retry once with the exact same Idempotency-Key on transient network errors only
-        if (!(err instanceof ApiError)) {
-          auth = await attemptAuthorize();
-        } else {
-          throw err;
-        }
+      const outcome = await coordinator.authorize(fileId, (idempotencyKey) =>
+        authorizeDownload({
+          token,
+          fileId,
+          idempotencyKey,
+          unlockToken,
+        })
+      );
+
+      if (outcome.status === 'ignored') {
+        return;
       }
 
+      const auth = outcome.result;
       const anchor = document.createElement('a');
       anchor.href = auth.downloadUrl;
       anchor.download = filename;
@@ -109,7 +119,7 @@ export function DownloadPage({
       anchor.remove();
 
       window.setTimeout(() => {
-        fetchShare();
+        fetchShare(true);
         onDownloadRecorded();
       }, 350);
     } catch (err) {
