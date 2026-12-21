@@ -4,6 +4,8 @@ Schema migrations live in `supabase/migrations/` and must be applied in order:
 
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_outbox_and_upload_hardening.sql`
+3. `supabase/migrations/0003_grant_service_role_table_privileges.sql`
+4. `supabase/migrations/0004_fix_authorize_share_download_ambiguity.sql`
 
 ---
 
@@ -43,3 +45,7 @@ Schema migrations live in `supabase/migrations/` and must be applied in order:
   - `queue_file_deletion(p_file_id, p_override_b2_upload_id)` persists an overridden `b2_upload_id` if multipart init failed prior to status update and clears `reserved_expires_at`.
   - `complete_deletion_outbox_item(...)` marks an outbox item completed and transitions `files.upload_status` to `'deleted'` **only when zero** `pending | processing | dead_letter` outbox items remain for that `file_id`.
   - `mark_file_available_if_active(...)` atomically updates `files` only when `upload_status IN ('pending', 'uploading')`, rejecting completion races against cancellation or expiration reaping.
+- **`0003_grant_service_role_table_privileges.sql` Guarantees**:
+  - Grants `USAGE` on schema `public`, `SELECT, INSERT, UPDATE, DELETE` on all tables, `USAGE, SELECT` on all sequences, and matching default privileges to `service_role` so direct backend `SupabaseStore` queries do not fail with PostgreSQL `42501`.
+- **`0004_fix_authorize_share_download_ambiguity.sql` Guarantees**:
+  - Replaces `public.authorize_share_download` to alias `public.share_links sl` and qualify `sl.download_count` in both `UPDATE` and `RETURNING`, preventing PostgreSQL `42702` ambiguity against the `RETURNS TABLE` column name while preserving `service_role`-only execution grants.

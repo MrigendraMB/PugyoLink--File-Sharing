@@ -26,6 +26,8 @@ Configure all required environment variables from `.env.example` before building
 1. **Apply SQL Migrations in Order**:
    - Run `supabase/migrations/0001_initial_schema.sql`
    - Run `supabase/migrations/0002_outbox_and_upload_hardening.sql`
+   - Run `supabase/migrations/0003_grant_service_role_table_privileges.sql`
+   - Run `supabase/migrations/0004_fix_authorize_share_download_ambiguity.sql`
    Apply via `supabase db push` or the Supabase SQL Editor.
 2. **Verify RLS & RPC Grants**:
    Confirm all 8 tables have RLS enabled and none of the `SECURITY DEFINER` RPCs (including `complete_deletion_outbox_item` and `mark_file_available_if_active`) are executable by `anon` or `authenticated`.
@@ -80,7 +82,7 @@ Configure all required environment variables from `.env.example` before building
 
 ## 4. Production Cleanup Scheduler
 
-Keep `ENABLE_IN_PROCESS_CLEANUP=false` in multi-instance/Cloud Run deployments and invoke the cleanup endpoint every 5 minutes via Cloud Scheduler, GitHub Actions cron, or `cron`:
+When `ENABLE_IN_PROCESS_CLEANUP=false`, automated cleanup is **not active** until you configure an external scheduler (e.g., Cloud Scheduler, GitHub Actions cron, or `cron`) to invoke the cleanup endpoint:
 
 ```bash
 curl -fsS -X POST https://files.yourdomain.com/api/internal/cleanup \

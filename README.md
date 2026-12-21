@@ -275,7 +275,7 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the complete deployment runbook
 
 ## Contributing, Security & Changelog
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) — local setup, guidelines, and PR checklist
+- [CONTRIBUTING.md](CONTRIBUTING.md) — permission policy and authorized contributor guidelines
 - [SECURITY.md](SECURITY.md) — private vulnerability reporting policy
 - [CHANGELOG.md](CHANGELOG.md) — release history
 
@@ -283,10 +283,10 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the complete deployment runbook
 
 ## License & Copyright
 
-Copyright © 2026 Mrigendra. All rights reserved.
+Copyright © 2026 Mrigendra Man Baidhya. All rights reserved.
 
 This repository is provided for portfolio and educational review purposes only.
 
 No permission is granted to copy, modify, redistribute, publish, or use this source code, in whole or in part, for personal or commercial projects without prior written permission from the copyright holder.
 
-Viewing this repository does not grant any license or ownership rights to its contents.
+Viewing this repository does not grant any license or ownership rights to its contents. See [LICENSE](LICENSE) for details.
