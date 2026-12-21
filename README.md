@@ -8,18 +8,6 @@ PugyoLink is a full-stack file-sharing web app built for fast, temporary, and pr
 
 Unlike traditional upload apps that stream large files through the web server, PugyoLink sends file bytes **directly from the browser to a private Backblaze B2 bucket** using short-lived presigned URLs, while the Express API and Supabase PostgreSQL enforce quotas, ownership, expiration, passwords, download limits, and reliable cleanup.
 
----
-
-## Screenshots
-
-> **Placeholder:** Replace these entries with real screenshots under `docs/screenshots/` before publishing.
-
-| Landing & Upload | Share & Download | Owner Dashboard |
-|---|---|---|
-| *Placeholder: `docs/screenshots/landing-upload.png`* | *Placeholder: `docs/screenshots/share-download.png`* | *Placeholder: `docs/screenshots/dashboard.png`* |
-
----
-
 ## Key Features
 
 - **Guest & Google Sign-In**: Start uploading immediately without creating an account, or sign in with Google OAuth to claim and manage your guest uploads.
